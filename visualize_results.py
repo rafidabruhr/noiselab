@@ -16,7 +16,7 @@ except Exception:
     plt.rcParams["mathtext.fontset"] = "cm"
     plt.rcParams["font.family"] = "serif"
 
-# Prefer real LaTeX rendering (requires a TeX installation with dvipng).
+
 def _tex_available() -> bool:
     import shutil
     if not (shutil.which("latex") and shutil.which("dvipng")):
@@ -31,6 +31,7 @@ def _tex_available() -> bool:
     except Exception:
         return False
 
+
 if _tex_available():
     plt.rcParams.update({
         "text.usetex": True,
@@ -41,7 +42,6 @@ if _tex_available():
 else:
     plt.rcParams["text.usetex"] = False
 
-# Classic paper-style defaults
 plt.rcParams.update({
     "axes.linewidth": 0.8,
     "axes.edgecolor": "black",
@@ -129,19 +129,50 @@ def build_figure(result, grid_spacing: int) -> plt.Figure:
     return fig
 
 
-class ParameterInputApp:
+class UnifiedApp:
     def __init__(self, root):
         self.root = root
         self.root.title("NoiseLab")
-        self.root.geometry("400x540")
+        self.root.geometry("1400x800")
 
         style = ttk.Style()
         style.theme_use('clam')
 
-        main_frame = ttk.Frame(root, padding="20")
+        # Configure global ttk font (change 'IBM Plex Sans' and size as desired)
+        style.configure(".", font=("IBM Plex Sans", 10))
+        style.configure("Heading.TLabel", font=("IBM", 12, "bold"))
+        style.configure("Subheading.TLabel", font=("IBM Plex Sans", 10, "bold"))
+
+        # Set custom window icon (place your 'noiselab_logo.ico' in the project folder)
+        icon_path = "noiselab_logo.ico"
+        if os.path.exists(icon_path):
+            try:
+                self.root.iconbitmap(icon_path)
+            except Exception as e:
+                print(f"Could not load icon: {e}")
+
+        # Create paned window
+        self.pane = ttk.PanedWindow(root, orient=tk.HORIZONTAL)
+        self.pane.pack(fill=tk.BOTH, expand=True)
+
+        # Left pane: Parameters
+        self.params_frame = ttk.Frame(self.pane, width=420)
+        self.create_params_ui(self.params_frame)
+        self.pane.add(self.params_frame, weight=0)
+
+        # Right pane: Plot
+        self.plot_frame = ttk.Frame(self.pane)
+        self.plot_title = ttk.Label(self.plot_frame, text="Simulation Results", font=("IBM Plex Sans", 10, "bold"))
+        self.plot_title.pack(pady=10)
+        self.canvas = None
+        self.saved_label = None
+        self.pane.add(self.plot_frame, weight=1)
+
+    def create_params_ui(self, parent):
+        main_frame = ttk.Frame(parent, padding="20")
         main_frame.pack(fill=tk.BOTH, expand=True)
 
-        ttk.Label(main_frame, text="Photodiode Parameters", font=("Segoe UI", 12, "bold")).grid(
+        ttk.Label(main_frame, text="Photodiode Parameters", font=("IBM Plex Sans", 12, "bold")).grid(
             row=0, column=0, columnspan=2, pady=(0, 15), sticky="w"
         )
 
@@ -153,7 +184,7 @@ class ParameterInputApp:
         self.add_row(main_frame, "Detector Area (m^2)", "7.854e-7", 5)
         self.add_row(main_frame, "Bandwidth (Hz)", "1.0", 6)
 
-        ttk.Label(main_frame, text="Simulation Settings", font=("Segoe UI", 10, "bold")).grid(
+        ttk.Label(main_frame, text="Simulation Settings", font=("IBM Plex Sans", 10, "bold")).grid(
             row=7, column=0, columnspan=2, pady=(15, 5), sticky="w"
         )
         self.add_row(main_frame, "Optical Power Min (W)", "1e-12", 8)
@@ -194,16 +225,13 @@ class ParameterInputApp:
             result = optical_power_sweep(params, p_min_W, p_max_W, num_points)
             fig = build_figure(result, grid_spacing)
             saved_path = self.save_figure(fig)
-
-            plot_window = tk.Toplevel(self.root)
-            PlotApp(plot_window, fig, saved_path)
+            self.show_plot(fig, saved_path)
         except Exception as e:
             messagebox.showerror("Error", f"Invalid input: {str(e)}")
 
     @staticmethod
     def save_figure(fig) -> str:
         os.makedirs(EXPORT_DIR, exist_ok=True)
-        # Find the next incrementing number
         existing_files = [f for f in os.listdir(EXPORT_DIR) if f.endswith(".png")]
         numbers = [int(f.split('.')[0]) for f in existing_files if f.split('.')[0].isdigit()]
         next_num = max(numbers, default=0) + 1
@@ -212,21 +240,20 @@ class ParameterInputApp:
         print(f"Saved plot to: {path}")
         return path
 
+    def show_plot(self, fig, saved_path):
+        if self.canvas:
+            self.canvas.get_tk_widget().destroy()
+        if self.saved_label:
+            self.saved_label.destroy()
 
-class PlotApp:
-    def __init__(self, root, fig, saved_path):
-        self.root = root
-        self.root.title("NoiseLab")
-        self.root.geometry(f"1000x800")
-
-        canvas = FigureCanvasTkAgg(fig, master=root)
-        canvas.draw()
-        canvas.get_tk_widget().pack(fill=tk.BOTH, expand=True)
-
-        ttk.Label(root, text=f"Saved: {saved_path}").pack(pady=4)
+        self.canvas = FigureCanvasTkAgg(fig, master=self.plot_frame)
+        self.canvas.draw()
+        self.canvas.get_tk_widget().pack(fill=tk.BOTH, expand=True)
+        self.saved_label = ttk.Label(self.plot_frame, text=f"Saved: {saved_path}")
+        self.saved_label.pack(pady=4)
 
 
 if __name__ == "__main__":
     root = tk.Tk()
-    app = ParameterInputApp(root)
+    app = UnifiedApp(root)
     root.mainloop()
