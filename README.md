@@ -1,8 +1,10 @@
 # NoiseLab
 
-logo/nl_inversion.png
+<p align="center">
+  <img src="logo/nl_inversion.png" alt="NoiseLab Logo" width="260">
+</p>
 
-A Python framework for characterizing noise and sensitivity in PIN photodiodes.
+An open source python framework for characterizing noise and sensitivity in PIN photodiodes.
 
 NoiseLab models the two main noise sources in a PIN photodiode: shot noise (from the signal and dark current) and Johnson-Nyquist noise (from the shunt resistance) and works out SNR, spectral NEP, and specific detectivity (D*) from them. It also checks where shot noise and Johnson noise cross over, both analytically and from the simulated curves, and comes with a sweep engine, plotting, and a desktop GUI.
 
