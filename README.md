@@ -1,8 +1,7 @@
 # NoiseLab
 
 <p align="center">
-  <img src="logo/nl_inversion.png" alt="NoiseLab Dark Logo" width="220">&nbsp;&nbsp;&nbsp;
-  <img src="logo/nl_white.png" alt="NoiseLab Light Logo" width="220">
+  <img src="logo/nl_inversion.png" alt="NoiseLab Dark Logo" width="375">
 </p>
 
 An open source python framework for characterizing noise and sensitivity in PIN photodiodes.
