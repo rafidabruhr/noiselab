@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "noiselab"
+version = "0.1.0"
+description = "Open-source computational framework for photodiode noise and sensitivity analysis"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "NoiseLab Contributors" }]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "matplotlib>=3.7",
+]
+
+[project.optional-dependencies]
+gui = ["tkinter"]  # tkinter ships with standard CPython; listed for clarity
+notebooks = ["jupyter", "ipykernel", "nbformat", "nbclient"]
+dev = ["pytest>=7"]
+
+[tool.setuptools.packages.find]
+include = ["noiselab*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
